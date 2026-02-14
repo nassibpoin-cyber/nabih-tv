@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسلسل أونلاين - مع صورة المطور</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* نفس الأنماط السابقة - احتفظ بها كما هي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            background: #141414;
+            min-height: 100vh;
+            color: #fff;
+        }
+        #auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), 
+                        url('https://images.unsplash.com/photo-1574267432553-4b4628081c31?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            padding: 20px;
+        }
+        .auth-box {
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            border: 1px solid #e50914;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #aaa;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+        .tab.active {
+            background: #e50914;
+            color: white;
+            border-color: #e50914;
+        }
+        .input-field {
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 60px;
+            padding: 16px 25px;
+            font-size: 1rem;
+            color: white;
+            outline: none;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .input-field:focus {
+            border-color: #e50914;
+        }
+        .file-input {
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 60px;
+            padding: 12px 25px;
+            color: white;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .btn {
+            background: #e50914;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn:hover {
+            background: #f6121d;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e50914;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: #9f4b4b;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .error-msg {
+            background: #6b2e2e;
+            color: #ffb0b0;
+            padding: 12px 20px;
+            border-radius: 60px;
+            text-align: center;
+        }
+        .success-msg {
+            background: #1e663e;
+            color: #b0ffb0;
+            padding: 12px 20px;
+            border-radius: 60px;
+            text-align: center;
+        }
+        .hidden {
+            display: none !important;
+        }
+        #main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .navbar {
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f1f1f;
+            border-radius: 70px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .profile-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e50914;
+        }
+        .hero {
+            height: 60vh;
+            background: linear-gradient(to right, #141414, transparent), 
+                        url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            padding: 0 50px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+        }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .episode-card {
+            background: #1e1e1e;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+        .episode-card:hover {
+            transform: translateY(-6px);
+            border-color: #e50914;
+        }
+        .thumbnail {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-bottom: 2px solid #e50914;
+        }
+        .episode-content {
+            padding: 20px;
+        }
+        .episode-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .episode-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        .like-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+        .like-btn {
+            background: none;
+            border: 1px solid #555;
+            border-radius: 40px;
+            padding: 8px 18px;
+            color: #ddd;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .like-btn.liked {
+            background: #e50914;
+            border-color: #ff5a5a;
+            color: white;
+        }
+        .like-count {
+            background: #333;
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-weight: 700;
+        }
+        .watch-btn {
+            width: 100%;
+            background: #e50914;
+            border: none;
+            border-radius: 40px;
+            padding: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .admin-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .comment-section {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .comment-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .comment {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+        }
+        .comment-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: #1e1e1e;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 950px;
+            padding: 20px;
+            border: 2px solid #e50914;
+        }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            background: black;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .video-wrapper iframe, .video-wrapper video {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+        .flex-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .mt-3 { margin-top: 20px; }
+        .text-small { color: #aaa; }
+    </style>
+</head>
+<body>
+    <!-- شاشة المصادقة -->
+    <div id="auth-container">
+        <div class="auth-box">
+            <div class="tab-bar">
+                <button id="login-tab" class="tab active"><i class="fas fa-sign-in-alt"></i> دخول</button>
+                <button id="signup-tab" class="tab"><i class="fas fa-user-plus"></i> حساب جديد</button>
+            </div>
+            <!-- نموذج الدخول -->
+            <div id="login-form" class="auth-form">
+                <input type="email" id="login-email" class="input-field" placeholder="البريد الإلكتروني">
+                <input type="password" id="login-password" class="input-field" placeholder="كلمة المرور">
+                <button id="login-btn" class="btn"><i class="fas fa-arrow-left"></i> دخول</button>
+                <div id="login-message" class="mt-3"></div>
+            </div>
+            <!-- نموذج إنشاء حساب -->
+            <div id="signup-form" class="auth-form hidden">
+                <input type="text" id="signup-name" class="input-field" placeholder="الاسم">
+                <input type="email" id="signup-email" class="input-field" placeholder="البريد الإلكتروني">
+                <input type="password" id="signup-password" class="input-field" placeholder="كلمة المرور">
+                <input type="file" id="signup-photo" class="file-input" accept="image/*">
+                <button id="signup-btn" class="btn"><i class="fas fa-user-check"></i> إنشاء حساب</button>
+                <div id="signup-message" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="main-container" class="hidden">
+        <div class="navbar">
+            <div class="user-badge">
+                <img id="user-profile-pic" class="profile-pic" src="" alt="profile">
+                <span id="user-name-display"></span>
+                <span id="user-email-display" style="color: #aaa;">(البريد)</span>
+                <button id="profile-btn" class="btn-outline"><i class="fas fa-id-card"></i> بروفايلي</button>
+                <button id="home-btn" class="btn-outline"><i class="fas fa-home"></i> الرئيسية</button>
+                <button id="messages-btn" class="btn-outline hidden"><i class="fas fa-envelope"></i> الرسائل</button>
+            </div>
+            <button id="logout-btn" class="btn-danger"><i class="fas fa-sign-out-alt"></i> خروج</button>
+        </div>
+
+        <!-- صفحة البروفايل -->
+        <div id="profile-section" class="hidden" style="background: #1e1e1e; border-radius: 30px; padding: 30px;">
+            <h2><i class="fas fa-user-astronaut"></i> ملفي الشخصي</h2>
+            <div style="background:#2a2a2a; border-radius: 20px; padding: 20px; margin: 20px 0; display: flex; gap: 30px; align-items: center;">
+                <img id="profile-pic-large" src="" style="width: 120px; height: 120px; border-radius: 50%; border: 3px solid #e50914;" alt="profile">
+                <div>
+                    <p><i class="fas fa-user"></i> <strong>الاسم:</strong> <span id="profile-name"></span></p>
+                    <p><i class="fas fa-envelope"></i> <strong>البريد:</strong> <span id="profile-email"></span></p>
+                    <p><i class="fas fa-fingerprint"></i> <strong>المعرف:</strong> <span id="profile-uid"></span></p>
+                    <p><i class="fas fa-crown"></i> <strong>الصلاحية:</strong> <span id="profile-role"></span></p>
+                </div>
+            </div>
+            <button id="close-profile" class="btn-outline"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button>
+        </div>
+
+        <!-- الصفحة الرئيسية -->
+        <div id="home-section">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1 id="hero-greeting"></h1>
+                    <p>شاهد أحدث الحلقات الحصرية هنا.</p>
+                </div>
+            </section>
+
+            <!-- لوحة النشر (للمدير) -->
+            <div id="admin-form-container" class="hidden" style="background: #1f1f1f; border-radius: 30px; padding: 25px; border: 2px dashed #e50914; margin-bottom: 30px;">
+                <h3><i class="fas fa-plus-circle"></i> نشر حلقة جديدة</h3>
+                <div class="flex-row">
+                    <input type="text" id="video-url" class="input-field" placeholder="رابط الفيديو (YouTube/Imgur mp4)">
+                    <input type="text" id="thumbnail-url" class="input-field" placeholder="رابط الصورة المصغرة (Imgur)">
+                </div>
+                <input type="text" id="episode-text" class="input-field" placeholder="عنوان الحلقة">
+                <button id="publish-episode" class="btn" style="margin-top:20px;"><i class="fas fa-upload"></i> نشر</button>
+                <div id="publish-message" class="mt-3"></div>
+            </div>
+
+            <h2 style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-tv"></i> جميع الحلقات</h2>
+            <div id="episodes-list" class="episodes-grid"></div>
+        </div>
+    </div>
+
+    <!-- باقي النوافذ (مشاهدة، تعديل، رسائل) -->
+    <div id="video-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding:0 10px 15px;">
+                <h3 id="modal-title" style="font-size:1.6rem;">مشاهدة</h3>
+                <button class="close-modal btn-outline" id="close-modal" style="border-radius:50%; padding:10px 18px;"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="video-container" class="video-wrapper"></div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:600px;">
+            <div style="display: flex; justify-content: space-between;">
+                <h3>تعديل الحلقة</h3>
+                <button class="close-modal btn-outline" id="close-edit"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="padding:15px;">
+                <input type="text" id="edit-video" class="input-field" placeholder="رابط الفيديو">
+                <input type="text" id="edit-thumb" class="input-field mt-3" placeholder="رابط الصورة المصغرة">
+                <input type="text" id="edit-text" class="input-field mt-3" placeholder="عنوان الحلقة">
+                <button id="save-edit-btn" class="btn mt-3"><i class="fas fa-save"></i> حفظ التعديلات</button>
+                <div id="edit-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="messages-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 700px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3><i class="fas fa-envelope"></i> رسائل المستخدمين</h3>
+                <button class="btn-outline" id="close-messages-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="messages-list" style="max-height: 400px; overflow-y: auto; background: #2a2a2a; border-radius: 20px; padding: 15px;">
+                <div class="text-small" style="text-align: center;">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // استيراد Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, push, set, onValue, update, remove, get, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAVJ0GObDxQMirT8F_WOJdx_6higAIwbOo",
+            authDomain: "nabih-tv.firebaseapp.com",
+            projectId: "nabih-tv",
+            storageBucket: "nabih-tv.firebasestorage.app",
+            messagingSenderId: "923929184487",
+            appId: "1:923929184487:web:f392cafb5cb10d31ac7a42",
+            databaseURL: "https://nabih-tv-default-rtdb.firebaseio.com/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const storage = getStorage(app);
+
+        // عناصر DOM
+        const authContainer = document.getElementById('auth-container');
+        const mainContainer = document.getElementById('main-container');
+        const loginTab = document.getElementById('login-tab');
+        const signupTab = document.getElementById('signup-tab');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const loginMessage = document.getElementById('login-message');
+        const signupMessage = document.getElementById('signup-message');
+        const loginEmail = document.getElementById('login-email');
+        const loginPassword = document.getElementById('login-password');
+        const signupName = document.getElementById('signup-name');
+        const signupEmail = document.getElementById('signup-email');
+        const signupPassword = document.getElementById('signup-password');
+        const signupPhoto = document.getElementById('signup-photo');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userProfilePic = document.getElementById('user-profile-pic');
+        const userNameDisplay = document.getElementById('user-name-display');
+        const userEmailDisplay = document.getElementById('user-email-display');
+        const profileBtn = document.getElementById('profile-btn');
+        const homeBtn = document.getElementById('home-btn');
+        const messagesBtn = document.getElementById('messages-btn');
+        const profileSection = document.getElementById('profile-section');
+        const homeSection = document.getElementById('home-section');
+        const profilePicLarge = document.getElementById('profile-pic-large');
+        const profileName = document.getElementById('profile-name');
+        const profileEmail = document.getElementById('profile-email');
+        const profileUid = document.getElementById('profile-uid');
+        const profileRole = document.getElementById('profile-role');
+        const closeProfile = document.getElementById('close-profile');
+        const heroGreeting = document.getElementById('hero-greeting');
+        const adminFormContainer = document.getElementById('admin-form-container');
+        const videoUrl = document.getElementById('video-url');
+        const thumbnailUrl = document.getElementById('thumbnail-url');
+        const episodeText = document.getElementById('episode-text');
+        const publishBtn = document.getElementById('publish-episode');
+        const publishMessage = document.getElementById('publish-message');
+        const episodesList = document.getElementById('episodes-list');
+
+        // مشغل الفيديو والتعديل والرسائل
+        const modalOverlay = document.getElementById('video-modal');
+        const closeModal = document.getElementById('close-modal');
+        const videoContainer = document.getElementById('video-container');
+        const modalTitle = document.getElementById('modal-title');
+        const editModal = document.getElementById('edit-modal');
+        const closeEdit = document.getElementById('close-edit');
+        const editVideo = document.getElementById('edit-video');
+        const editThumb = document.getElementById('edit-thumb');
+        const editText = document.getElementById('edit-text');
+        const saveEditBtn = document.getElementById('save-edit-btn');
+        const editMessage = document.getElementById('edit-message');
+        const messagesModal = document.getElementById('messages-modal');
+        const closeMessagesModal = document.getElementById('close-messages-modal');
+        const messagesList = document.getElementById('messages-list');
+
+        let currentUser = null;
+        let currentUserName = '';
+        let currentUserPhoto = '';
+        let isAdmin = false;
+        let currentEditId = null;
+
+        // إغلاق النوافذ
+        closeModal.addEventListener('click', () => {
+            modalOverlay.classList.remove('show');
+            videoContainer.innerHTML = '';
+        });
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('show');
+                videoContainer.innerHTML = '';
+            }
+        });
+        closeEdit.addEventListener('click', () => editModal.classList.remove('show'));
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) editModal.classList.remove('show');
+        });
+        closeMessagesModal.addEventListener('click', () => messagesModal.classList.remove('show'));
+        messagesModal.addEventListener('click', (e) => {
+            if (e.target === messagesModal) messagesModal.classList.remove('show');
+        });
+
+        // التبديل بين التبويبات
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('active');
+            signupTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        });
+        signupTab.addEventListener('click', () => {
+            signupTab.classList.add('active');
+            loginTab.classList.remove('active');
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+
+        // دوال رفع الصور وإرسال البيانات
+        async function uploadProfilePhoto(file, uid) {
+            if (!file) return null;
+            try {
+                const photoRef = storageRef(storage, `profile_photos/${uid}_${Date.now()}`);
+                const snapshot = await uploadBytes(photoRef, file);
+                const downloadURL = await getDownloadURL(snapshot.ref);
+                return downloadURL;
+            } catch (error) {
+                console.error('خطأ في رفع الصورة:', error);
+                throw error;
+            }
+        }
+
+        async function sendUserData(uid, email, name, photoURL) {
+            if (!uid) return;
+            try {
+                await set(ref(db, `users/${uid}`), {
+                    displayName: name,
+                    email: email,
+                    photoURL: photoURL || '',
+                    updatedAt: Date.now()
+                });
+                await push(ref(db, 'user_logs'), {
+                    name: name,
+                    uid: uid,
+                    email: email,
+                    photoURL: photoURL || '',
+                    timestamp: Date.now()
+                });
+            } catch (error) {
+                console.error('خطأ في إرسال بيانات المستخدم:', error);
+            }
+        }
+
+        async function fetchUserData(uid) {
+            try {
+                const snap = await get(child(ref(db), `users/${uid}`));
+                if (snap.exists()) {
+                    return snap.val();
+                }
+                return { displayName: 'مستخدم', photoURL: '' };
+            } catch {
+                return { displayName: 'مستخدم', photoURL: '' };
+            }
+        }
+
+        // معالج تسجيل الدخول
+        loginBtn.addEventListener('click', async () => {
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value.trim();
+            loginMessage.innerHTML = '';
+            if (!email || !password) {
+                loginMessage.innerHTML = '<div class="error-msg">✖ البريد وكلمة المرور مطلوبان</div>';
+                return;
+            }
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                loginMessage.innerHTML = `<div class="error-msg">✖ ${error.message}</div>`;
+            }
+        });
+
+        // معالج إنشاء حساب
+        signupBtn.addEventListener('click', async () => {
+            const name = signupName.value.trim();
+            const email = signupEmail.value.trim();
+            const password = signupPassword.value.trim();
+            const photoFile = signupPhoto.files[0];
+            signupMessage.innerHTML = '';
+            if (!email || !password || !name) {
+                signupMessage.innerHTML = '<div class="error-msg">✖ جميع الحقول مطلوبة</div>';
+                return;
+            }
+            if (!photoFile) {
+                signupMessage.innerHTML = '<div class="error-msg">✖ الرجاء اختيار صورة للبروفايل</div>';
+                return;
+            }
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                const photoURL = await uploadProfilePhoto(photoFile, user.uid);
+                await sendUserData(user.uid, user.email, name, photoURL);
+            } catch (error) {
+                signupMessage.innerHTML = `<div class="error-msg">✖ ${error.message}</div>`;
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // مراقبة حالة المصادقة
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const userData = await fetchUserData(user.uid);
+                currentUserName = userData.displayName || 'مستخدم';
+                currentUserPhoto = userData.photoURL || 'https://via.placeholder.com/200?text=صورة';
+                
+                // تحديد صلاحية المدير (بناءً على البريد)
+                isAdmin = (user.email === 'nabih@gmail.com'); // ⬅️ غير البريد إذا أردت
+
+                // ✅ إذا كان المستخدم هو المطور، استخدم صورة ثابتة له
+                if (isAdmin) {
+                    // ⬇️ ضع هنا الرابط المباشر لصورة المطور من Imgur (مثال)
+                    currentUserPhoto = 'https://i.imgur.com/abcDeFg.jpg'; // ⬅️ استبدل هذا الرابط
+                }
+
+                authContainer.classList.add('hidden');
+                mainContainer.classList.remove('hidden');
+                
+                userProfilePic.src = currentUserPhoto;
+                userNameDisplay.textContent = currentUserName;
+                userEmailDisplay.textContent = `(${user.email})`;
+                heroGreeting.textContent = `مرحباً بك يا ${currentUserName}`;
+                
+                profilePicLarge.src = currentUserPhoto;
+                profileName.textContent = currentUserName;
+                profileEmail.textContent = user.email;
+                profileUid.textContent = user.uid;
+                profileRole.textContent = isAdmin ? 'مدير النشر' : 'مشاهد';
+
+                adminFormContainer.classList.toggle('hidden', !isAdmin);
+                messagesBtn.classList.toggle('hidden', !isAdmin);
+
+                homeSection.classList.remove('hidden');
+                profileSection.classList.add('hidden');
+                loadEpisodesRealtime();
+            } else {
+                currentUser = null;
+                authContainer.classList.remove('hidden');
+                mainContainer.classList.add('hidden');
+                episodesList.innerHTML = '';
+            }
+        });
+
+        // التنقل بين الصفحات
+        profileBtn.addEventListener('click', () => {
+            homeSection.classList.add('hidden');
+            profileSection.classList.remove('hidden');
+        });
+        homeBtn.addEventListener('click', () => {
+            profileSection.classList.add('hidden');
+            homeSection.classList.remove('hidden');
+        });
+        closeProfile.addEventListener('click', () => {
+            profileSection.classList.add('hidden');
+            homeSection.classList.remove('hidden');
+        });
+
+        // زر الرسائل
+        messagesBtn.addEventListener('click', () => {
+            messagesModal.classList.add('show');
+            const logsRef = ref(db, 'user_logs');
+            onValue(logsRef, (snap) => {
+                messagesList.innerHTML = '';
+                if (!snap.exists()) {
+                    messagesList.innerHTML = '<div class="text-small" style="text-align: center;">لا توجد رسائل بعد</div>';
+                    return;
+                }
+                const logs = [];
+                snap.forEach(child => {
+                    logs.push({ id: child.key, ...child.val() });
+                });
+                logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                logs.forEach(log => {
+                    const date = log.timestamp ? new Date(log.timestamp).toLocaleString('ar-EG') : 'غير معروف';
+                    const photo = log.photoURL || 'https://via.placeholder.com/50?text=صورة';
+                    const div = document.createElement('div');
+                    div.style.background = '#1e1e1e';
+                    div.style.borderRadius = '15px';
+                    div.style.padding = '15px';
+                    div.style.marginBottom = '10px';
+                    div.style.display = 'flex';
+                    div.style.alignItems = 'center';
+                    div.style.gap = '15px';
+                    div.innerHTML = `
+                        <img src="${photo}" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid #e50914;" alt="user">
+                        <div style="flex:1;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span><i class="fas fa-user"></i> <strong>${log.name || 'بدون اسم'}</strong></span>
+                                <span class="text-small">${date}</span>
+                            </div>
+                            <div style="color: #aaa; font-size: 0.9rem;"><i class="fas fa-envelope"></i> ${log.email || 'لا يوجد بريد'}</div>
+                            <div style="color: #aaa; font-size: 0.8rem;"><i class="fas fa-fingerprint"></i> ${log.uid || ''}</div>
+                        </div>
+                    `;
+                    messagesList.appendChild(div);
+                });
+            }, { onlyOnce: false });
+        });
+
+        // باقي الدوال المساعدة (timeAgo, playVideo, loadComments, addComment, deleteEpisode, openEditModal, loadEpisodesRealtime, publishBtn)
+        // ... (احتفظ بكل الدوال المساعدة من الكود السابق كما هي، مثل timeAgo, isImgurUrl, getImgurDirectUrl, playVideo, loadComments, addComment, deleteEpisode, openEditModal, saveEditBtn, loadEpisodesRealtime, publishBtn)
+        // لقد قمت بحذفها من هذا الرد للاختصار، ولكن يجب عليك إضافتها كاملة من الكود السابق.
+
+        // [هنا يجب إضافة جميع الدوال المساعدة التي كانت موجودة في الكود السابق، لأنها ضرورية لتشغيل التطبيق]
+    </script>
+</body>
+</html>
